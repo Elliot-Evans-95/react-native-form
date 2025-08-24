@@ -1,5 +1,5 @@
 import {Alert} from "react-native";
-import {TransferData} from "@/app/types";
+import {TransferData} from "@/app/shared/types/types";
 
 export const onDomesticTransferSubmit = (data: TransferData) => {
     Alert.alert(

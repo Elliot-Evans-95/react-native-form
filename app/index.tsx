@@ -1,6 +1,7 @@
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import {SafeAreaProvider} from "react-native-safe-area-context";
 import PaymentScreen from "@/app/features/payment-transfer/screens/PaymentScreen";
+import { styles } from './index.styles';
 
 export default function Index() {
   return (
@@ -12,19 +13,3 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  map: {
-    width: "100%",
-    height: "100%",
-  },
-  calloutWrapper: {
-      borderRadius: 4,
-  },
-  calloutContainer: {
-      padding: 4,
-      flex: 1,
-  }
-});

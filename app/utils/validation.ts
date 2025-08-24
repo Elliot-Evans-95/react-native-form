@@ -1,87 +1,82 @@
-export const validationRules = {
-  recipientName: {
-    required: 'Recipient name is required',
-    minLength: {
-      value: 2,
-      message: 'Recipient name must be at least 2 characters',
-    },
-    maxLength: {
-      value: 50,
-      message: 'Recipient name cannot exceed 50 characters',
-    },
-  },
-
-  accountNumber: {
-    required: 'Account number is required',
-    minLength: {
-      value: 8,
-      message: 'Account number must be at least 8 digits',
-    },
-    maxLength: {
-      value: 20,
-      message: 'Account number cannot exceed 20 digits',
-    },
-  },
-
-  amount: {
-    required: 'Amount is required',
-    min: {
-      value: 0.01,
-      message: 'Amount must be greater than 0',
-    },
-    max: {
-      value: 999999.99,
-      message: 'Amount cannot exceed 999,999.99',
-    },
-  },
-
-  iban: {
-    required: 'IBAN is required',
-    minLength: {
-      value: 34,
-      message: 'IBAN must be at least 34 characters',
-    },
-    maxLength: {
-      value: 34,
-      message: 'IBAN cannot exceed 34 characters',
-    },
-  },
-
-  swiftCode: {
-    required: 'SWIFT code is required',
-      minLength: {
-          value: 34,
-          message: 'SWIFT must be at least 34 characters',
-      },
-      maxLength: {
-          value: 34,
-          message: 'SWIFT cannot exceed 34 characters',
-      },
-  },
-};
+import { z } from 'zod/v4';
 
 export const validateIBAN = (iban: string): boolean => {
-  if (!iban || iban.length !== 34) {
-    return false;
-  }
+    if (!iban || iban.length !== 34) {
+        return false;
+    }
 
-  return true
+    return true
 };
 
 export const validateSWIFTCode = (swift: string): boolean => {
-  if (!swift || swift.includes(' ')) {
-    return false;
-  }
+    if (!swift || swift.includes(' ')) {
+        return false;
+    }
 
-  return true
+    return true
 };
 
-export const formatAmount = (amount: string): string => {
-  const numericValue = parseFloat(amount);
-  if (isNaN(numericValue)) return amount;
+export const domesticTransferSchema = z.object({
+  recipientName: z
+    .string()
+    .min(1, 'Recipient name is required')
+    .min(2, 'Recipient name must be at least 2 characters')
+    .max(50, 'Recipient name cannot exceed 50 characters'),
 
-  return numericValue.toLocaleString('en-GB', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-};
+  accountNumber: z
+    .string()
+    .min(1, 'Account number is required')
+    .min(8, 'Account number must be at least 8 digits')
+    .max(20, 'Account number cannot exceed 20 digits'),
+
+  amount: z
+    .string()
+    .min(1, 'Amount is required')
+    .refine((val) => {
+      const num = parseFloat(val);
+      return !isNaN(num) && num >= 0.01;
+    }, 'Amount must be greater than 0')
+    .refine((val) => {
+      const num = parseFloat(val);
+      return !isNaN(num) && num <= 999999.99;
+    }, 'Amount cannot exceed 999,999.99'),
+});
+
+export const internationalTransferSchema = z.object({
+  recipientName: z
+    .string()
+    .min(1, 'Recipient name is required')
+    .min(2, 'Recipient name must be at least 2 characters')
+    .max(50, 'Recipient name cannot exceed 50 characters'),
+
+  accountNumber: z
+    .string()
+    .min(1, 'Account number is required')
+    .min(8, 'Account number must be at least 8 digits')
+    .max(20, 'Account number cannot exceed 20 digits'),
+
+  amount: z
+    .string()
+    .min(1, 'Amount is required')
+    .refine((val) => {
+      const num = parseFloat(val);
+      return !isNaN(num) && num >= 0.01;
+    }, 'Amount must be greater than 0')
+    .refine((val) => {
+      const num = parseFloat(val);
+      return !isNaN(num) && num <= 999999.99;
+    }, 'Amount cannot exceed 999,999.99'),
+
+  iban: z
+    .string()
+    .min(1, 'IBAN is required')
+    .length(34, 'IBAN must be exactly 34 characters')
+    .refine(validateIBAN, 'Invalid IBAN format'),
+
+  swiftCode: z
+    .string()
+    .min(1, 'SWIFT code is required')
+    .min(8, 'SWIFT code must be at least 8 characters')
+    .max(11, 'SWIFT code cannot exceed 11 characters')
+    .refine(validateSWIFTCode, 'Invalid SWIFT code format'),
+});
