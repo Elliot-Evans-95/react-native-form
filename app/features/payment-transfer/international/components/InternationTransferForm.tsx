@@ -36,7 +36,7 @@ export const InternationalTransferForm = () => {
                     name="recipientName"
                     control={control}
                     label="Recipient Name"
-                    placeholder="John Doe"
+                    placeholder="Enter recipient's full name"
                     error={errors.recipientName}
                     autoCapitalize="words"
                 />
